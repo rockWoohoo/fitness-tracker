@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>健身紀錄</title>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="icon" href="assets/icon-192.png">
@@ -15,6 +15,18 @@
 <body>
 
   <div class="phone-frame">
+    <!-- A0 登入驗證 -->
+    <div class="login" id="loginOverlay" hidden>
+      <form class="login__box" id="loginForm" autocomplete="on">
+        <div class="login__title">健身紀錄</div>
+        <label class="login__label" for="loginCode">輸入 6 位數驗證碼</label>
+        <input type="text" name="username" autocomplete="username" value="owner@rockisworking.tw" hidden>
+        <input class="login__input" id="loginCode" name="password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password">
+        <div class="login__msg" id="loginMsg" aria-live="polite"></div>
+        <button class="login__submit" id="loginSubmit" type="submit">登入</button>
+      </form>
+    </div>
+
     <div class="pull-refresh" id="pullRefresh">
       <div class="pull-refresh__spinner"></div>
     </div>
@@ -264,6 +276,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/main.js?v=13"></script>
+  <script src="js/main.js?v=14"></script>
 </body>
 </html>

@@ -1096,7 +1096,87 @@ document.getElementById('listBack').addEventListener('click', pop);
 document.getElementById('specialBack').addEventListener('click', pop);
 
 renderHome();
-pullFromCloud();
+
+// ---------- 登入驗證 ----------
+// 真正的保護在資料庫端（只允許這個帳號讀寫），這裡的畫面只負責取得登入狀態。
+// 驗證碼就是這個帳號的密碼，不寫在任何程式裡；登入狀態由 supabase-js 存在本機並自動續期，
+// 同一台裝置登入一次就會一直保持。
+const OWNER_EMAIL = 'owner@rockisworking.tw';
+const AUTH_FLAG_KEY = 'ftSignedIn';
+const loginOverlayEl = document.getElementById('loginOverlay');
+const loginFormEl = document.getElementById('loginForm');
+const loginCodeEl = document.getElementById('loginCode');
+const loginMsgEl = document.getElementById('loginMsg');
+const loginSubmitEl = document.getElementById('loginSubmit');
+
+function showLogin() {
+  loginCodeEl.value = '';
+  loginMsgEl.textContent = '';
+  loginOverlayEl.hidden = false;
+}
+
+function markSignedIn() {
+  localStorage.setItem(AUTH_FLAG_KEY, '1');
+  loginOverlayEl.hidden = true;
+  pullFromCloud();
+}
+
+async function initAuth() {
+  const signedBefore = localStorage.getItem(AUTH_FLAG_KEY) === '1';
+  if (!signedBefore) showLogin();
+  if (!supabaseClient) return;
+  supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_OUT') {
+      localStorage.removeItem(AUTH_FLAG_KEY);
+      showLogin();
+    }
+  });
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (data.session) {
+    markSignedIn();
+    return;
+  }
+  // 因為網路不穩而失敗時不踢回登入畫面，健身房收訊差也能照常記錄
+  if (!error && navigator.onLine) {
+    localStorage.removeItem(AUTH_FLAG_KEY);
+    showLogin();
+  }
+}
+
+loginFormEl.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (loginSubmitEl.disabled) return;
+  const code = loginCodeEl.value;
+  if (!/^\d{6}$/.test(code)) {
+    loginMsgEl.textContent = '請輸入 6 位數字';
+    return;
+  }
+  if (!supabaseClient) {
+    loginMsgEl.textContent = '目前連不上網路，請稍後重新開啟';
+    return;
+  }
+  loginSubmitEl.disabled = true;
+  loginMsgEl.textContent = '登入中…';
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: OWNER_EMAIL, password: code });
+  loginSubmitEl.disabled = false;
+  if (error) {
+    loginCodeEl.value = '';
+    if (error.status === 429) loginMsgEl.textContent = '嘗試次數太多，請稍候再試';
+    else if (error.status === 400) loginMsgEl.textContent = '驗證碼不正確';
+    else loginMsgEl.textContent = '登入失敗，請確認網路後再試';
+    return;
+  }
+  loginMsgEl.textContent = '';
+  loginCodeEl.blur();
+  markSignedIn();
+});
+
+// 輸入滿 6 碼就直接送出
+loginCodeEl.addEventListener('input', () => {
+  if (loginCodeEl.value.length === 6) loginFormEl.requestSubmit();
+});
+
+initAuth();
 
 // ---------- 下拉刷新 ----------
 // 加到主畫面後是獨立模式，沒有網址列可以下拉刷新；同時 PWA 常會把舊的 css/js 快取住，

@@ -680,3 +680,15 @@ body {
 .heatmap-legend { display: flex; align-items: center; gap: 14px; font-size: 11px; color: var(--text-faint); }
 .heatmap-legend__item { display: flex; align-items: center; gap: 5px; }
 .heatmap-legend__dot { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ---------- A0 登入驗證 ---------- */
+.login { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 32px; background: var(--bg); }
+.login[hidden] { display: none; }
+.login__box { width: 100%; max-width: 280px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+.login__title { font-size: 24px; font-weight: 800; color: var(--text); }
+.login__label { font-size: 14px; color: var(--text-dim); }
+.login__input { width: 100%; height: 56px; text-align: center; font-size: 28px; letter-spacing: 10px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.login__input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.login__msg { min-height: 20px; font-size: 13px; color: var(--drop); }
+.login__submit { height: 52px; font-size: 16px; font-weight: 700; color: #0E1013; background: var(--accent); border-radius: var(--radius-md); }
+.login__submit:disabled { opacity: .5; }
